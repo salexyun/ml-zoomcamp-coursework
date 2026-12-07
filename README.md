@@ -48,6 +48,20 @@ uv run python train.py             # writes history_baseline.json and history_au
 uv run python q3.py
 ```
 
+`09-serverless` has its own pinned environment (Python 3.13, ONNX Runtime 1.23.2, matching the Lambda base image) and checksummed model assets:
+
+```bash
+cd 09-serverless && uv sync --locked
+PREFIX="https://github.com/alexeygrigorev/large-datasets/releases/download/hairstyle"
+curl -fL -o hair_classifier_v1.onnx.data "$PREFIX/hair_classifier_v1.onnx.data"
+curl -fL -o hair_classifier_v1.onnx "$PREFIX/hair_classifier_v1.onnx"
+curl -fL -o sample.jpeg https://habrastorage.org/webt/yf/_d/ok/yf_dokzqy3vcritme8ggnzqlvwa.jpeg
+shasum -a 256 -c <(jq -r '.model.sha256+"  hair_classifier_v1.onnx", .external_data.sha256+"  hair_classifier_v1.onnx.data", .sample_image.sha256+"  sample.jpeg"' asset_manifest.json)
+uv run python smoke_test.py
+```
+
+`q6.py` builds the Lambda image, invokes it on port 9000 and stops it (Docker must be running).
+
 `06-trees` uses XGBoost, which on macOS needs the OpenMP runtime: `brew install libomp`.
 
 ## Usage
@@ -75,3 +89,4 @@ cd 01-intro && uv run jupyter lab homework.ipynb
 | [05-deployment](05-deployment/) | Deployment |
 | [06-trees](06-trees/) | Decision Trees and Ensemble Learning |
 | [08-deep-learning](08-deep-learning/) | Neural Networks and Deep Learning |
+| [09-serverless](09-serverless/) | Serverless Deep Learning |

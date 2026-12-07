@@ -4,3 +4,5 @@ __pycache__/
 */data/*.csv
 .DS_Store
 08-deep-learning/data/
+09-serverless/hair_classifier_v1.onnx*
+09-serverless/sample.jpeg
